@@ -6,6 +6,18 @@ namespace CoffeeShop
 {
     internal class Program
     {
+        const int DrinkCapacity = 100;
+        static int[] drinkIds = new int[DrinkCapacity];
+        static string[] drinkNames = new string[DrinkCapacity];
+        static double[] drinkVolumes = new double[DrinkCapacity];
+        static double[] drinkPrices = new double[DrinkCapacity];
+        static double[] drinkCosts = new double[DrinkCapacity];
+        static int[] drinkSales = new int[DrinkCapacity];
+        static bool[] drinkInMenu = new bool[DrinkCapacity];
+        static int[] drinkCategoryIds = new int[DrinkCapacity];
+        static int drinkCount = 0;
+        static int nextDrinkId = 1;
+        
         static void Main(string[] args)
         {
             //Встановлення UTF8
@@ -110,7 +122,7 @@ namespace CoffeeShop
             count++;
         }
 
-// Виводить елементи масиву до count таблицею з порядковими номерами
+        // Виводить елементи масиву до count таблицею з порядковими номерами
         static void PrintValuesTable(double[] values, int count)
         {
             if (count <= 0)
@@ -128,7 +140,7 @@ namespace CoffeeShop
             }
         }
 
-// Знаходить найбільше значення та його номер (1..count) через out-параметри
+        // Знаходить найбільше значення та його номер (1..count) через out-параметри
         static bool TryFindMaxValue(double[] values, int count, out double maxValue, out int maxNumber)
         {
             if (count <= 0)
@@ -320,6 +332,76 @@ namespace CoffeeShop
                 return value;
             }
         }
+        
+        static string ReadNonEmptyString(string prompt)
+     {
+         while (true)
+         {
+             Console.Write(prompt);
+             string raw = (Console.ReadLine() ?? "").Trim();
+
+             if (string.IsNullOrWhiteSpace(raw))
+             {
+                 Console.WriteLine("Помилка: значення не може бути порожнім.");
+                 continue;
+             }
+
+             return raw;
+         }
+     }
+
+     static bool ReadYesNo(string prompt)
+     {
+         while (true)
+         {
+             Console.Write(prompt);
+             string raw = (Console.ReadLine() ?? "").Trim().ToLowerInvariant();
+
+             if (raw == "так" || raw == "да" || raw == "y" || raw == "yes" || raw == "1")
+             {
+                 return true;
+             }
+
+             if (raw == "ні" || raw == "нет" || raw == "n" || raw == "no" || raw == "0")
+             {
+                 return false;
+             }
+
+             Console.WriteLine("Помилка: введіть «так» або «ні».");
+         }
+     }
+
+     static void AddDrinkRecord()
+     {
+         if (drinkCount >= DrinkCapacity)
+         {
+             Console.WriteLine("Сховище напоїв заповнене (максимум 100 записів).");
+             return;
+         }
+
+         Console.WriteLine("--- Додавання нового напою в меню ---");
+         string name = ReadNonEmptyString("Назва напою: ");
+         double volume = ReadDouble("Об'єм порції (л, 0.05..5.0): ", 0.05, 5.0);
+         double price = ReadDouble("Роздрібна ціна (грн, 1.0..10000.0): ", 1.0, 10000.0);
+         double cost = ReadDouble("Собівартість (грн, 0.0..10000.0): ", 0.0, price);
+         int sales = ReadInt("Кількість продажів за день (0..10000): ", 0, 10000);
+         bool inMenu = ReadYesNo("Чи є в меню (так/ні): ");
+         int categoryId = ReadInt("Код категорії напою (1..50): ", 1, 50);
+
+         drinkIds[drinkCount] = nextDrinkId;
+         drinkNames[drinkCount] = name;
+         drinkVolumes[drinkCount] = volume;
+         drinkPrices[drinkCount] = price;
+         drinkCosts[drinkCount] = cost;
+         drinkSales[drinkCount] = sales;
+         drinkInMenu[drinkCount] = inMenu;
+         drinkCategoryIds[drinkCount] = categoryId;
+
+         drinkCount++;
+         nextDrinkId++;
+
+         Console.WriteLine($"Додано напій №{drinkIds[drinkCount - 1]}: «{drinkNames[drinkCount - 1]}».");
+     }
         
         // Обчислює ціну напою за об'ємом (л) і повертає результат без виведення в консоль
         static double CalculateDrinkPrice(double volume)
