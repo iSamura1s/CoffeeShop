@@ -35,7 +35,7 @@ namespace CoffeeShop
                         Pause();
                         break;
                     case "2":
-                        ShowVolumePriceTable();
+                        RunPriceTabulation();
                         Pause();
                         break;
                     case "3":
@@ -52,27 +52,6 @@ namespace CoffeeShop
                         Pause();
                         break;
                 }
-            }
-        }
-
-        // Метод для табулювання функції вартості кави залежно від об'єму
-        static void ShowVolumePriceTable()
-        {
-            Console.WriteLine("--- Розрахунок вартості кави залежно від об'єму ---");
-            Console.WriteLine("Формула: Ціна = 35 + 120 * V (грн), де V - об'єм у літрах.\n");
-
-            double from = 0.20; // Початковий об'єм (л)
-            double to = 1.00; // Кінцевий об'єм (л)
-            double step = 0.10; // Дробовий крок зміни об'єму
-
-            Console.WriteLine($"{"Об'єм (л)",12} | {"Ціна (грн)",14}");
-            Console.WriteLine(new string('-', 30));
-
-            // Додаємо 1e-9, щоб через похибку double не втратити останній рядок таблиці
-            for (double v = from; v <= to + 1e-9; v += step)
-            {
-                double price = 35.0 + 120.0 * v;
-                Console.WriteLine($"{v,12:F2} | {price,14:F2}");
             }
         }
 
@@ -196,6 +175,61 @@ namespace CoffeeShop
 
                 return value;
             }
+        }
+        
+        // Обчислює ціну напою за об'ємом (л) і повертає результат без виведення в консоль
+        static double CalculateDrinkPrice(double volume)
+        {
+            return 35.0 + 120.0 * volume;
+        }
+
+        // Обчислює маржинальність позиції у відсотках і повертає результат
+        static double CalculateMarginPercent(double price, double cost)
+        {
+            if (price <= 0)
+            {
+                return 0.0;
+            }
+
+            return ((price - cost) / price) * 100.0;
+        }
+
+        // Табулювання вартості напою за заданими початком, кінцем і кроком
+        static void TabulatePrice(double from, double to, double step)
+        {
+            Console.WriteLine($"{"Об'єм (л)",12} | {"Ціна (грн)",14}");
+            Console.WriteLine(new string('-', 30));
+
+            for (double v = from; v <= to + 1e-9; v += step)
+            {
+                double price = CalculateDrinkPrice(v);
+                Console.WriteLine($"{v,12:F2} | {price,14:F2}");
+            }
+        }
+
+        // Зчитує параметри табулювання та запускає побудову таблиці
+        static void RunPriceTabulation()
+        {
+            Console.WriteLine("--- Розрахунок вартості кави залежно від об'єму ---");
+            Console.WriteLine("Формула: Ціна = 35 + 120 * V (грн), де V - об'єм у літрах.\n");
+
+            double from = ReadDouble("Введіть початковий об'єм (л, 0.05..2.0): ", 0.05, 2.0);
+            double to = ReadDouble("Введіть кінцевий об'єм (л, 0.05..5.0): ", from, 5.0);
+            double step = ReadDouble("Введіть крок зміни об'єму (л, 0.01..1.0): ", 0.01, 1.0);
+
+            Console.WriteLine();
+            TabulatePrice(from, to, step);
+        }
+
+        // Запитує ціну та собівартість, викликає обчислення і виводить маржинальність
+        static void RunMarginCalculator()
+        {
+            Console.WriteLine("--- Розрахунок маржинальності позиції меню ---");
+            double price = ReadDouble("Введіть ціну напою (грн, 1..10000): ", 1.0, 10000.0);
+            double cost = ReadDouble("Введіть собівартість напою (грн, 0..10000): ", 0.0, price);
+
+            double margin = CalculateMarginPercent(price, cost);
+            Console.WriteLine($"\nМаржинальність позиції: {margin:F2}%");
         }
         
         // Метод для паузи та очищення консолі перед поверненням у меню
