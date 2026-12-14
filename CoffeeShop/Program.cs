@@ -378,6 +378,104 @@ namespace CoffeeShop
              Console.WriteLine("Сховище напоїв заповнене (максимум 100 записів).");
              return;
          }
+         
+         // Внутрішній помічник для запису одного напою в паралельні масиви
+        static bool TryAppendDrink(
+            string name,
+            double volume,
+            double price,
+            double cost,
+            int sales,
+            bool inMenu,
+            int categoryId)
+        {
+            if (drinkCount >= DrinkCapacity)
+            {
+                return false;
+            }
+
+            drinkIds[drinkCount] = nextDrinkId;
+            drinkNames[drinkCount] = name;
+            drinkVolumes[drinkCount] = volume;
+            drinkPrices[drinkCount] = price;
+            drinkCosts[drinkCount] = cost;
+            drinkSales[drinkCount] = sales;
+            drinkInMenu[drinkCount] = inMenu;
+            drinkCategoryIds[drinkCount] = categoryId;
+
+            drinkCount++;
+            nextDrinkId++;
+            return true;
+        }
+
+        // Виводить усі наявні записи напоїв таблицею та кількість записів під нею
+        static void PrintDrinksTable(
+            int[] ids,
+            string[] names,
+            double[] volumes,
+            double[] prices,
+            double[] costs,
+            int[] sales,
+            bool[] inMenu,
+            int[] categoryIds,
+            int count)
+        {
+            if (count <= 0)
+            {
+                Console.WriteLine("Записів поки немає.");
+                return;
+            }
+
+            Console.WriteLine(
+                $"{"№",4} | {"Назва",-22} | {"Об'єм",7} | {"Ціна",8} | {"Собів.",8} | {"Продажі",7} | {"Меню",4} | {"Кат.",4}");
+            Console.WriteLine(new string('-', 82));
+
+            for (int i = 0; i < count; i++)
+            {
+                string menuMark = inMenu[i] ? "так" : "ні";
+                Console.WriteLine(
+                    $"{ids[i],4} | {names[i],-22} | {volumes[i],7:F2} | {prices[i],8:F2} | {costs[i],8:F2} | {sales[i],7} | {menuMark,4} | {categoryIds[i],4}");
+            }
+
+            Console.WriteLine($"\nЗаписів: {count}.");
+        }
+
+        // Заповнює сховище 6 готовими напоями без запитань до користувача
+        static void SeedSampleDrinks()
+        {
+            if (drinkCount > 0)
+            {
+                Console.WriteLine("Сховище вже містить записи; тестові дані додано поверх наявних.");
+            }
+
+            int added = 0;
+
+            if (TryAppendDrink("Еспресо класичний", 0.06, 45.0, 12.0, 64, true, 1)) added++;
+            if (TryAppendDrink("Капучино великий", 0.30, 75.0, 22.0, 82, true, 2)) added++;
+            if (TryAppendDrink("Лате карамельний", 0.35, 85.0, 26.0, 51, true, 2)) added++;
+            if (TryAppendDrink("Американо з молоком", 0.25, 60.0, 15.0, 47, true, 1)) added++;
+            if (TryAppendDrink("Матча тонік", 0.30, 95.0, 34.0, 29, false, 3)) added++;
+            if (TryAppendDrink("Какао пряне", 0.25, 70.0, 20.0, 38, true, 4)) added++;
+
+            Console.WriteLine($"Додано готових записів: {added} (усього у сховищі: {drinkCount}).");
+        }
+
+        // Обчислює середню маржинальність (%) усіх напоїв; нічого не виводить
+        static double CalculateAverageMarginPercent(double[] prices, double[] costs, int count)
+        {
+            if (count <= 0)
+            {
+                return 0.0;
+            }
+
+            double sumMargin = 0.0;
+            for (int i = 0; i < count; i++)
+            {
+                sumMargin += CalculateMarginPercent(prices[i], costs[i]);
+            }
+
+            return sumMargin / count;
+        }
 
          Console.WriteLine("--- Додавання нового напою в меню ---");
          string name = ReadNonEmptyString("Назва напою: ");
