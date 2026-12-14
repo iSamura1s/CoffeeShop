@@ -14,6 +14,9 @@ namespace CoffeeShop
 
             // Прапорець роботи головного циклу меню
             bool running = true;
+            const int capacity = 100;
+            double[] drinkVolumes = new double[capacity];
+            int volumeCount = 0;
             while (running)
             {
                 ShowMenu();
@@ -48,6 +51,61 @@ namespace CoffeeShop
                         break;
                 }
             }
+        }
+        // Додає значення в масив фіксованої довжини та збільшує лічильник через ref
+        static void AddValue(double[] values, ref int count, double newValue)
+        {
+            if (count >= values.Length)
+            {
+                Console.WriteLine("Масив заповнений, неможливо додати нове значення.");
+                return;
+            }
+
+            values[count] = newValue;
+            count++;
+        }
+
+// Виводить елементи масиву до count таблицею з порядковими номерами
+        static void PrintValuesTable(double[] values, int count)
+        {
+            if (count <= 0)
+            {
+                Console.WriteLine("Список значень порожній.");
+                return;
+            }
+
+            Console.WriteLine($"{"№",4} | {"Значення",12}");
+            Console.WriteLine(new string('-', 21));
+
+            for (int i = 0; i < count; i++)
+            {
+                Console.WriteLine($"{i + 1,4} | {values[i],12:F2}");
+            }
+        }
+
+// Знаходить найбільше значення та його номер (1..count) через out-параметри
+        static bool TryFindMaxValue(double[] values, int count, out double maxValue, out int maxNumber)
+        {
+            if (count <= 0)
+            {
+                maxValue = 0.0;
+                maxNumber = 0;
+                return false;
+            }
+
+            maxValue = values[0];
+            maxNumber = 1;
+
+            for (int i = 1; i < count; i++)
+            {
+                if (values[i] > maxValue)
+                {
+                    maxValue = values[i];
+                    maxNumber = i + 1;
+                }
+            }
+
+            return true;
         }
 
         // Виведення головного меню застосунку
