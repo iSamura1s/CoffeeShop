@@ -27,7 +27,7 @@ namespace CoffeeShop
             // Прапорець роботи головного циклу меню
             bool running = true;
             const int capacity = 100;
-            double[] drinkVolumes = new double[capacity];
+            double[] oldDrinkVolumes = new double[capacity];
             int volumeCount = 0;
             while (running)
             {
@@ -96,6 +96,44 @@ namespace CoffeeShop
                         ModifyArrayElement(sampleArr, 1, 75.0);
 
                         Console.WriteLine($"Після викликів: sampleInt = {sampleInt}, sampleArr[1] = {sampleArr[1]:F2}");
+                        Pause();
+                        break;
+                    case "9":
+                        PrintDrinksTable(
+                            drinkIds,
+                            drinkNames,
+                            drinkVolumes,
+                            drinkPrices,
+                            drinkCosts,
+                            drinkSales,
+                            drinkInMenu,
+                            drinkCategoryIds,
+                            drinkCount);
+
+                        if (drinkCount > 0)
+                        {
+                            double avgMargin = CalculateAverageMarginPercent(drinkPrices, drinkCosts, drinkCount);
+                            Console.WriteLine($"Середня маржинальність напоїв: {avgMargin:F2}%.");
+                        }
+                        Pause();
+                        break;
+                    case "10":
+                        AddDrinkRecord();
+                        Pause();
+                        break;
+                    case "11":
+                        SeedSampleDrinks();
+                        Console.WriteLine();
+                        PrintDrinksTable(
+                            drinkIds,
+                            drinkNames,
+                            drinkVolumes,
+                            drinkPrices,
+                            drinkCosts,
+                            drinkSales,
+                            drinkInMenu,
+                            drinkCategoryIds,
+                            drinkCount);
                         Pause();
                         break;
                     case "0":
@@ -199,15 +237,18 @@ namespace CoffeeShop
         static void ShowMenu()
         {
             Console.WriteLine("--- Кав'ярня ---");
-            Console.WriteLine("1 - довідка про програму та сутності");
-            Console.WriteLine("2 - таблиця вартості кави за об'ємом (табулювання)");
-            Console.WriteLine("3 - розрахунок маржинальності позиції меню");
-            Console.WriteLine("4 - звіт продажів напоїв по днях (таблиця на два входи)");
-            Console.WriteLine("5 - додати значення (об'єм напою, л)");
-            Console.WriteLine("6 - видалити значення за номером");
-            Console.WriteLine("7 - показати список і статистику (максимум)");
-            Console.WriteLine("8 - дослід: значимий параметр vs елемент масиву");
-            Console.WriteLine("0 - вихід");
+            Console.WriteLine("1  - довідка про програму та сутності");
+            Console.WriteLine("2  - таблиця вартості кави за об'ємом (табулювання)");
+            Console.WriteLine("3  - розрахунок маржинальності позиції меню");
+            Console.WriteLine("4  - звіт продажів напоїв по днях (таблиця на два входи)");
+            Console.WriteLine("5  - додати значення (об'єм напою, л)");
+            Console.WriteLine("6  - видалити значення за номером");
+            Console.WriteLine("7  - показати список і статистику (максимум)");
+            Console.WriteLine("8  - дослід: значимий параметр vs елемент масиву");
+            Console.WriteLine("9  - показати всі напої у меню та підсумок");
+            Console.WriteLine("10 - додати новий напій у меню");
+            Console.WriteLine("11 - заповнити сховище 6 готовими напоями");
+            Console.WriteLine("0  - вихід");
             Console.Write("Ваш вибір: ");
         }
         
@@ -372,14 +413,29 @@ namespace CoffeeShop
      }
 
      static void AddDrinkRecord()
-     {
-         if (drinkCount >= DrinkCapacity)
-         {
-             Console.WriteLine("Сховище напоїв заповнене (максимум 100 записів).");
-             return;
-         }
-         
-         // Внутрішній помічник для запису одного напою в паралельні масиви
+        {
+            if (drinkCount >= DrinkCapacity)
+            {
+                Console.WriteLine("Сховище напоїв заповнене (максимум 100 записів).");
+                return;
+            }
+
+            Console.WriteLine("--- Додавання нового напою в меню ---");
+            string name = ReadNonEmptyString("Назва напою: ");
+            double volume = ReadDouble("Об'єм порції (л, 0.05..5.0): ", 0.05, 5.0);
+            double price = ReadDouble("Роздрібна ціна (грн, 1.0..10000.0): ", 1.0, 10000.0);
+            double cost = ReadDouble("Собівартість (грн, 0.0..10000.0): ", 0.0, price);
+            int sales = ReadInt("Кількість продажів за день (0..10000): ", 0, 10000);
+            bool inMenu = ReadYesNo("Чи є в меню (так/ні): ");
+            int categoryId = ReadInt("Код категорії напою (1..50): ", 1, 50);
+
+            if (TryAppendDrink(name, volume, price, cost, sales, inMenu, categoryId))
+            {
+                Console.WriteLine($"Додано напій №{drinkIds[drinkCount - 1]}: «{drinkNames[drinkCount - 1]}».");
+            }
+        }
+
+        // Внутрішній помічник для запису одного напою в паралельні масиви
         static bool TryAppendDrink(
             string name,
             double volume,
@@ -476,30 +532,6 @@ namespace CoffeeShop
 
             return sumMargin / count;
         }
-
-         Console.WriteLine("--- Додавання нового напою в меню ---");
-         string name = ReadNonEmptyString("Назва напою: ");
-         double volume = ReadDouble("Об'єм порції (л, 0.05..5.0): ", 0.05, 5.0);
-         double price = ReadDouble("Роздрібна ціна (грн, 1.0..10000.0): ", 1.0, 10000.0);
-         double cost = ReadDouble("Собівартість (грн, 0.0..10000.0): ", 0.0, price);
-         int sales = ReadInt("Кількість продажів за день (0..10000): ", 0, 10000);
-         bool inMenu = ReadYesNo("Чи є в меню (так/ні): ");
-         int categoryId = ReadInt("Код категорії напою (1..50): ", 1, 50);
-
-         drinkIds[drinkCount] = nextDrinkId;
-         drinkNames[drinkCount] = name;
-         drinkVolumes[drinkCount] = volume;
-         drinkPrices[drinkCount] = price;
-         drinkCosts[drinkCount] = cost;
-         drinkSales[drinkCount] = sales;
-         drinkInMenu[drinkCount] = inMenu;
-         drinkCategoryIds[drinkCount] = categoryId;
-
-         drinkCount++;
-         nextDrinkId++;
-
-         Console.WriteLine($"Додано напій №{drinkIds[drinkCount - 1]}: «{drinkNames[drinkCount - 1]}».");
-     }
         
         // Обчислює ціну напою за об'ємом (л) і повертає результат без виведення в консоль
         static double CalculateDrinkPrice(double volume)
