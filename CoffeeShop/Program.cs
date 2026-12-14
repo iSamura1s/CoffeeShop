@@ -7,9 +7,11 @@ namespace CoffeeShop
     {
         static void Main(string[] args)
         {
+            //Встановлення UTF8
             Console.OutputEncoding = Encoding.UTF8;
             Console.InputEncoding = Encoding.UTF8;
 
+            // Прапорець роботи головного циклу меню
             bool running = true;
 
             while (running)
@@ -21,6 +23,7 @@ namespace CoffeeShop
                 Console.WriteLine("0 - вихід");
                 Console.Write("Ваш вибір: ");
 
+                // Читання вибору у string, щоб уникнути падіння при некоректному вводі
                 string choice = Console.ReadLine();
                 Console.WriteLine();
 
@@ -35,10 +38,11 @@ namespace CoffeeShop
                         Pause();
                         break;
                     case "3":
-                        Console.WriteLine("Поки не зроблено.");
+                        ShowSalesTable();
                         Pause();
                         break;
                     case "0":
+                        // Завершення роботи головного циклу
                         running = false;
                         Console.WriteLine("До побачення!");
                         break;
@@ -50,18 +54,20 @@ namespace CoffeeShop
             }
         }
 
+        // Метод для табулювання функції вартості кави залежно від об'єму
         static void ShowVolumePriceTable()
         {
             Console.WriteLine("--- Розрахунок вартості кави залежно від об'єму ---");
             Console.WriteLine("Формула: Ціна = 35 + 120 * V (грн), де V — об'єм у літрах.\n");
 
-            double from = 0.20;
-            double to = 1.00;
-            double step = 0.10;
+            double from = 0.20; // Початковий об'єм (л)
+            double to = 1.00; // Кінцевий об'єм (л)
+            double step = 0.10; // Дробовий крок зміни об'єму
 
             Console.WriteLine($"{"Об'єм (л)",12} | {"Ціна (грн)",14}");
             Console.WriteLine(new string('-', 30));
 
+            // Додаємо 1e-9, щоб через похибку double не втратити останній рядок таблиці
             for (double v = from; v <= to + 1e-9; v += step)
             {
                 double price = 35.0 + 120.0 * v;
@@ -69,6 +75,7 @@ namespace CoffeeShop
             }
         }
 
+        // Метод виведення довідки про тему проєкту, сутності та поля
         static void ShowAbout()
         {
             Console.WriteLine("--- Довідка про застосунок ---");
@@ -88,6 +95,71 @@ namespace CoffeeShop
             Console.WriteLine("  - Топ продажів: напій з найбільшою кількістю продажів за день.");
         }
 
+        // Метод побудови таблиці продажів на два входи вкладеними циклами
+        static void ShowSalesTable()
+        {
+            Console.WriteLine("--- Звіт продажів напоїв по днях ---");
+            // Перевірка коректності введення кількості рядків
+            Console.Write("Введіть кількість позицій напоїв (рядків, > 0): ");
+            if (!int.TryParse(Console.ReadLine(), out int rows) || rows <= 0)
+            {
+                Console.WriteLine("Помилка: кількість рядків має бути цілим додатним числом.");
+                return;
+            }
+
+            Console.Write("Введіть кількість днів (стовпців, > 0): ");
+            if (!int.TryParse(Console.ReadLine(), out int cols) || cols <= 0)
+            {
+                Console.WriteLine("Помилка: кількість стовпців має бути цілим додатним числом.");
+                return;
+            }
+
+            Console.WriteLine();
+
+            int[] colTotals = new int[cols]; // Масив для накопичення підсумків по стовпцях
+            int grandTotal = 0; // Загальний підсумок по всій таблиці
+
+            Console.Write($"{"Напій",-12}");
+            for (int col = 1; col <= cols; col++)
+            {
+                Console.Write($"{"День " + col,10}");
+            }
+            Console.WriteLine($"{"Разом",12}");
+
+            Console.WriteLine(new string('-', 12 + cols * 10 + 12));
+
+            // Зовнішній цикл формує рядки (напої)
+            for (int row = 1; row <= rows; row++)
+            {
+                int rowTotal = 0; // Сума по поточному рядку обнуляється на кожній ітерації
+                Console.Write($"{"Напій #" + row,-12}");
+
+                for (int col = 1; col <= cols; col++)
+                {
+                    int sold = 10 + row * 3 + col * 2; // Обчислення кількості продажів
+                    Console.Write($"{sold,10}");
+
+                    rowTotal += sold;
+                    colTotals[col - 1] += sold;
+                }
+
+                grandTotal += rowTotal;
+                Console.WriteLine($"{rowTotal,12}"); // Підсумок рядка в останньому стовпці
+            }
+
+            // Виведення нижнього рядка підсумків по стовпцях та загального підсумку
+            Console.WriteLine(new string('-', 12 + cols * 10 + 12));
+            Console.Write($"{"Разом",-12}");
+
+            for (int col = 0; col < cols; col++)
+            {
+                Console.Write($"{colTotals[col],10}");
+            }
+
+            Console.WriteLine($"{grandTotal,12}");
+        }
+        
+        // Метод для паузи та очищення консолі перед поверненням у меню
         static void Pause()
         {
             Console.WriteLine("\nНатисніть будь-яку клавішу...");
