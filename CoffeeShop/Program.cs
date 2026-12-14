@@ -104,10 +104,40 @@ namespace CoffeeShop
                     maxNumber = i + 1;
                 }
             }
+            return true;
+        }
+        // Видаляє елемент за номером (1..count), зсуває решту вліво та зменшує count через ref
+        static bool RemoveAt(double[] values, ref int count, int number)
+        {
+            if (number < 1 || number > count)
+            {
+                Console.WriteLine("Помилка: некоректний номер елемента.");
+                return false;
+            }
 
+            int index = number - 1;
+            for (int i = index; i < count - 1; i++)
+            {
+                values[i] = values[i + 1];
+            }
+
+            count--;
+            values[count] = 0.0;
             return true;
         }
 
+        // Демонстрація зміни значимого параметра без ref (змінюється лише копія)
+        static void TryModifyValueType(int number)
+        {
+            number += 50;
+        }
+
+        // Демонстрація зміни елемента масиву (посилальний тип — зміна зберігається)
+        static void ModifyArrayElement(double[] values, int index, double newVal)
+        {
+            values[index] = newVal;
+        }
+        
         // Виведення головного меню застосунку
         static void ShowMenu()
         {
