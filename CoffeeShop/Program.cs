@@ -31,7 +31,7 @@ namespace CoffeeShop
                         Pause();
                         break;
                     case "2":
-                        Console.WriteLine("Поки не зроблено.");
+                        ShowVolumePriceTable();
                         Pause();
                         break;
                     case "3":
@@ -50,11 +50,23 @@ namespace CoffeeShop
             }
         }
 
-        static void Pause()
+        static void ShowVolumePriceTable()
         {
-            Console.WriteLine("\nНатисніть будь-яку клавішу...");
-            Console.ReadKey(true);
-            Console.Clear();
+            Console.WriteLine("--- Розрахунок вартості кави залежно від об'єму ---");
+            Console.WriteLine("Формула: Ціна = 35 + 120 * V (грн), де V — об'єм у літрах.\n");
+
+            double from = 0.20;
+            double to = 1.00;
+            double step = 0.10;
+
+            Console.WriteLine($"{"Об'єм (л)",12} | {"Ціна (грн)",14}");
+            Console.WriteLine(new string('-', 30));
+
+            for (double v = from; v <= to + 1e-9; v += step)
+            {
+                double price = 35.0 + 120.0 * v;
+                Console.WriteLine($"{v,12:F2} | {price,14:F2}");
+            }
         }
 
         static void ShowAbout()
@@ -74,6 +86,13 @@ namespace CoffeeShop
             Console.WriteLine("\nПідсумкові величини:");
             Console.WriteLine("  - Маржинальність кожної позиції: (ціна - собівартість) / ціна * 100%");
             Console.WriteLine("  - Топ продажів: напій з найбільшою кількістю продажів за день.");
+        }
+
+        static void Pause()
+        {
+            Console.WriteLine("\nНатисніть будь-яку клавішу...");
+            Console.ReadKey(true);
+            Console.Clear();
         }
     }
 }
