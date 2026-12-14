@@ -14,18 +14,10 @@ namespace CoffeeShop
 
             // Прапорець роботи головного циклу меню
             bool running = true;
-
             while (running)
             {
-                Console.WriteLine("--- Кав'ярня ---");
-                Console.WriteLine("1 - довідка про програму та сутності");
-                Console.WriteLine("2 - таблиця вартості кави за об'ємом (табулювання)");
-                Console.WriteLine("3 - звіт продажів напоїв по днях (таблиця на два входи)");
-                Console.WriteLine("0 - вихід");
-                Console.Write("Ваш вибір: ");
-
-                // Читання вибору у string, щоб уникнути падіння при некоректному вводі
-                string choice = Console.ReadLine();
+                ShowMenu();
+                string choice = Console.ReadLine() ?? "";
                 Console.WriteLine();
 
                 switch (choice)
@@ -39,11 +31,14 @@ namespace CoffeeShop
                         Pause();
                         break;
                     case "3":
+                        RunMarginCalculator();
+                        Pause();
+                        break;
+                    case "4":
                         ShowSalesTable();
                         Pause();
                         break;
                     case "0":
-                        // Завершення роботи головного циклу
                         running = false;
                         Console.WriteLine("До побачення!");
                         break;
@@ -55,6 +50,18 @@ namespace CoffeeShop
             }
         }
 
+        // Виведення головного меню застосунку
+        static void ShowMenu()
+        {
+            Console.WriteLine("--- Кав'ярня ---");
+            Console.WriteLine("1 - довідка про програму та сутності");
+            Console.WriteLine("2 - таблиця вартості кави за об'ємом (табулювання)");
+            Console.WriteLine("3 - розрахунок маржинальності позиції меню");
+            Console.WriteLine("4 - звіт продажів напоїв по днях (таблиця на два входи)");
+            Console.WriteLine("0 - вихід");
+            Console.Write("Ваш вибір: ");
+        }
+        
         // Метод виведення довідки про тему проєкту, сутності та поля
         static void ShowAbout()
         {
