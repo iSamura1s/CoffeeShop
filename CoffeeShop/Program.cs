@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Text;
+using System.Globalization;
 
 namespace CoffeeShop
 {
@@ -58,7 +59,7 @@ namespace CoffeeShop
         static void ShowVolumePriceTable()
         {
             Console.WriteLine("--- Розрахунок вартості кави залежно від об'єму ---");
-            Console.WriteLine("Формула: Ціна = 35 + 120 * V (грн), де V — об'єм у літрах.\n");
+            Console.WriteLine("Формула: Ціна = 35 + 120 * V (грн), де V - об'єм у літрах.\n");
 
             double from = 0.20; // Початковий об'єм (л)
             double to = 1.00; // Кінцевий об'єм (л)
@@ -100,19 +101,8 @@ namespace CoffeeShop
         {
             Console.WriteLine("--- Звіт продажів напоїв по днях ---");
             // Перевірка коректності введення кількості рядків
-            Console.Write("Введіть кількість позицій напоїв (рядків, > 0): ");
-            if (!int.TryParse(Console.ReadLine(), out int rows) || rows <= 0)
-            {
-                Console.WriteLine("Помилка: кількість рядків має бути цілим додатним числом.");
-                return;
-            }
-
-            Console.Write("Введіть кількість днів (стовпців, > 0): ");
-            if (!int.TryParse(Console.ReadLine(), out int cols) || cols <= 0)
-            {
-                Console.WriteLine("Помилка: кількість стовпців має бути цілим додатним числом.");
-                return;
-            }
+            int rows = ReadInt("Введіть кількість позицій напоїв (рядків, 1..50): ", 1, 50);
+            int cols = ReadInt("Введіть кількість днів (стовпців, 1..31): ", 1, 31);
 
             Console.WriteLine();
 
@@ -157,6 +147,55 @@ namespace CoffeeShop
             }
 
             Console.WriteLine($"{grandTotal,12}");
+        }
+        
+        // Безпечне зчитування дійсного числа в заданих межах [min; max]
+        static double ReadDouble(string prompt, double min, double max)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string raw = (Console.ReadLine() ?? "").Trim().Replace(',', '.');
+
+                if (!double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out double value)
+                    || double.IsNaN(value) || double.IsInfinity(value))
+                {
+                    Console.WriteLine("Помилка: введіть коректне дробове число.");
+                    continue;
+                }
+
+                if (value < min || value > max)
+                {
+                    Console.WriteLine($"Помилка: значення має бути в межах від {min} до {max}.");
+                    continue;
+                }
+
+                return value;
+            }
+        }
+
+        // Безпечне зчитування цілого числа в заданих межах [min; max]
+        static int ReadInt(string prompt, int min, int max)
+        {
+            while (true)
+            {
+                Console.Write(prompt);
+                string raw = (Console.ReadLine() ?? "").Trim();
+
+                if (!int.TryParse(raw, out int value))
+                {
+                    Console.WriteLine("Помилка: введіть коректне ціле число.");
+                    continue;
+                }
+
+                if (value < min || value > max)
+                {
+                    Console.WriteLine($"Помилка: значення має бути в межах від {min} до {max}.");
+                    continue;
+                }
+
+                return value;
+            }
         }
         
         // Метод для паузи та очищення консолі перед поверненням у меню
