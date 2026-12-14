@@ -41,6 +41,51 @@ namespace CoffeeShop
                         ShowSalesTable();
                         Pause();
                         break;
+                    case "5":
+                        double vol = ReadDouble("Введіть об'єм напою (л, 0.05..5.0): ", 0.05, 5.0);
+                        AddValue(drinkVolumes, ref volumeCount, vol);
+                        Console.WriteLine();
+                        PrintValuesTable(drinkVolumes, volumeCount);
+                        Pause();
+                        break;
+                    case "6":
+                        PrintValuesTable(drinkVolumes, volumeCount);
+                        if (volumeCount > 0)
+                        {
+                            int num = ReadInt("Введіть номер елемента для видалення: ", 1, volumeCount);
+                            if (RemoveAt(drinkVolumes, ref volumeCount, num))
+                            {
+                                Console.WriteLine("Елемент видалено.");
+                            }
+                            Console.WriteLine();
+                            PrintValuesTable(drinkVolumes, volumeCount);
+                        }
+                        Pause();
+                        break;
+                    case "7":
+                        PrintValuesTable(drinkVolumes, volumeCount);
+                        Console.WriteLine();
+                        if (TryFindMaxValue(drinkVolumes, volumeCount, out double maxVal, out int maxNum))
+                        {
+                            Console.WriteLine($"Найбільше значення: {maxVal:F2} (позиція №{maxNum}).");
+                        }
+                        else
+                        {
+                            Console.WriteLine("Статистика недоступна: масив порожній.");
+                        }
+                        Pause();
+                        break;
+                    case "8":
+                        int sampleInt = 20;
+                        double[] sampleArr = { 10.0, 25.0, 40.0 };
+                        Console.WriteLine($"До викликів: sampleInt = {sampleInt}, sampleArr[1] = {sampleArr[1]:F2}");
+
+                        TryModifyValueType(sampleInt);
+                        ModifyArrayElement(sampleArr, 1, 75.0);
+
+                        Console.WriteLine($"Після викликів: sampleInt = {sampleInt}, sampleArr[1] = {sampleArr[1]:F2}");
+                        Pause();
+                        break;
                     case "0":
                         running = false;
                         Console.WriteLine("До побачення!");
@@ -132,7 +177,7 @@ namespace CoffeeShop
             number += 50;
         }
 
-        // Демонстрація зміни елемента масиву (посилальний тип — зміна зберігається)
+        // Демонстрація зміни елемента масиву (посилальний тип - зміна зберігається)
         static void ModifyArrayElement(double[] values, int index, double newVal)
         {
             values[index] = newVal;
@@ -146,6 +191,10 @@ namespace CoffeeShop
             Console.WriteLine("2 - таблиця вартості кави за об'ємом (табулювання)");
             Console.WriteLine("3 - розрахунок маржинальності позиції меню");
             Console.WriteLine("4 - звіт продажів напоїв по днях (таблиця на два входи)");
+            Console.WriteLine("5 - додати значення (об'єм напою, л)");
+            Console.WriteLine("6 - видалити значення за номером");
+            Console.WriteLine("7 - показати список і статистику (максимум)");
+            Console.WriteLine("8 - дослід: значимий параметр vs елемент масиву");
             Console.WriteLine("0 - вихід");
             Console.Write("Ваш вибір: ");
         }
